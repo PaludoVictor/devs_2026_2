@@ -13,12 +13,22 @@ class Veterinario extends Model
     protected $table = 'veterinario';
 
     protected $fillable = [
-        'nome',
-        'cpf',
-        'telefone',
-        'endereco',
+        'user_id',
         'crmv',
     ];
+
+    protected $casts = [
+        'user_id' => 'integer',
+    ];
+
+    protected $cast = [
+        'user_id' => 'integer',
+    ];
+
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
 
     public function atendimentos()
     {
@@ -28,5 +38,10 @@ class Veterinario extends Model
     public function historicoVacinas()
     {
         return $this->hasMany(HistoricoVacina::class, 'veterinario_id');
+    }
+
+    public function getNomeAttribute()
+    {
+        return $this->user?->name;
     }
 }
