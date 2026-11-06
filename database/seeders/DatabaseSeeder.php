@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\OrdemServico;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -15,7 +16,30 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        // a ordem importa: as tabelas com FK vêm depois das tabelas que elas referenciam
+        $this->call([
+            UserSeeder::class,
+            FuncionarioSeeder::class,
+            VeterinarioSeeder::class,
+            ServicoSeeder::class,
+            ProdutoSeeder::class,
+            VacinaSeeder::class,
+            PetSeeder::class,
+            OrdemServicoSeeder::class,
+            ItemServicoSeeder::class,
+            ItemVendaSeeder::class,
+            AtendimentoSeeder::class,
+            ProntuarioSeeder::class,
+            HistoricoVacinaSeeder::class,
+        ]);
+
+        // valor_total da ordem = soma dos itens de serviço + itens de venda
+        OrdemServico::all()->each(function (OrdemServico $ordem) {
+            $ordem->update([
+                'valor_total' => $ordem->itensServico()->sum('valor_final')
+                    + $ordem->itensVenda()->sum('subtotal'),
+            ]);
+        });
 
         User::factory()->create([
             'name' => 'Test User',
