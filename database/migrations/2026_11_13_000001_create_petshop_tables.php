@@ -46,6 +46,7 @@ return new class extends Migration
             $table->decimal('preco', 10, 2);
             $table->integer('qtd_atual')->default(0);
             $table->integer('qtd_minima')->default(0);
+            $table->string('imagem')->nullable();
             $table->timestamps();
         });
 
@@ -63,6 +64,7 @@ return new class extends Migration
             $table->string('especie');
             $table->string('raca');
             $table->decimal('peso', 8, 2)->nullable();
+            $table->string('imagem')->nullable();
             $table->timestamps();
         });
 

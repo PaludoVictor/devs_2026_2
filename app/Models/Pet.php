@@ -18,6 +18,7 @@ class Pet extends Model
         'especie',
         'raca',
         'peso',
+        'imagem',
     ];
 
     protected $casts = [

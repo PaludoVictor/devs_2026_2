@@ -1,0 +1,79 @@
+@extends('main')
+@section('titulo', 'Listagem de Prontuários')
+@section('conteudo')
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="mb-0">Listagem de Prontuários</h3>
+        <a href="{{ route('prontuario.create') }}" class="btn btn-success">Novo Prontuário</a>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <form action="{{ route('prontuario.search') }}" method="post">
+                @csrf
+                <div class="row g-2 align-items-end">
+                    <div class="col-md-3">
+                        <label for="tipo" class="form-label">Buscar por</label>
+                        <select name="tipo" id="tipo" class="form-select">
+                            <option value="pet" {{ request('tipo') === 'pet' ? 'selected' : '' }}>Pet</option>
+                            <option value="sintomas" {{ request('tipo') === 'sintomas' ? 'selected' : '' }}>Sintomas</option>
+                            <option value="diagnostico" {{ request('tipo') === 'diagnostico' ? 'selected' : '' }}>Diagnóstico</option>
+                            <option value="prescricao" {{ request('tipo') === 'prescricao' ? 'selected' : '' }}>Prescrição</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="valor" class="form-label">Valor</label>
+                        <input type="text" name="valor" id="valor" value="{{ request('valor') }}"
+                            placeholder="Pesquisar..." class="form-control">
+                    </div>
+                    <div class="col-md-3 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary w-100">Buscar</button>
+                        <a href="{{ route('prontuario.index') }}" class="btn btn-outline-secondary">Limpar</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-striped table-hover align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th scope="col">#</th>
+                        <th scope="col">Pet</th>
+                        <th scope="col">Veterinário</th>
+                        <th scope="col">Sintomas</th>
+                        <th scope="col">Diagnóstico</th>
+                        <th scope="col">Prescrição</th>
+                        <th scope="col" class="text-end">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($dados as $item)
+                        <tr>
+                            <th scope="row">{{ $item->id }}</th>
+                            <td>{{ $item->atendimento->pet->nome ?? '-' }}</td>
+                            <td>{{ $item->atendimento->veterinario->user->name ?? '-' }}</td>
+                            <td>{{ $item->sintomas }}</td>
+                            <td>{{ $item->diagnostico }}</td>
+                            <td>{{ $item->prescricao }}</td>
+                            <td class="text-end">
+                                <a class="btn btn-sm btn-warning" href="{{ route('prontuario.edit', $item->id) }}">Editar</a>
+                                <form action="{{ route('prontuario.destroy', $item->id) }}" method="post" class="d-inline">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-sm btn-danger"
+                                        onclick="return confirm('Deseja excluir este prontuário?')">Deletar</button>
+                                </form>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="7" class="text-center py-4 text-muted">Nenhum prontuário encontrado.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+@stop

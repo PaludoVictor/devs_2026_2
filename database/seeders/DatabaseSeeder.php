@@ -41,9 +41,14 @@ class DatabaseSeeder extends Seeder
             ]);
         });
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        User::firstOrCreate(
+            ['email' => 'admin@petshop.com'],
+            User::factory()->make([
+                'name' => 'admin',
+                'email' => 'admin@petshop.com',
+                'password' => '123',
+                'tipo' => 'funcionario',
+            ])->getAttributes()
+        );
     }
 }

@@ -1,0 +1,84 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Vacina;
+use Illuminate\Http\Request;
+
+class VacinaController extends Controller
+{
+    public function index()
+    {
+        $dados = Vacina::orderBy('nome')->get();
+
+        return view('vacina.list', compact('dados'));
+    }
+
+    public function create()
+    {
+        return view('vacina.form');
+    }
+
+    private function validateForm(Request $request, ?string $loteAtual = null): array
+    {
+        return $request->validate([
+            'lote' => 'required|string|max:50|unique:vacina,lote,' . $loteAtual . ',lote',
+            'nome' => 'required|string|max:255',
+            'fabricante' => 'required|string|max:255',
+        ], [
+            'lote.required' => 'O campo Lote é obrigatório.',
+            'lote.unique' => 'Este Lote já está cadastrado.',
+            'nome.required' => 'O campo Nome é obrigatório.',
+            'fabricante.required' => 'O campo Fabricante é obrigatório.',
+        ]);
+    }
+
+    public function store(Request $request)
+    {
+        $data = $this->validateForm($request);
+
+        Vacina::create($data);
+
+        return redirect()->route('vacina.index')->with('success', 'Vacina cadastrada com sucesso!');
+    }
+
+    public function edit(string $id)
+    {
+        $data = Vacina::findOrFail($id);
+
+        return view('vacina.form', compact('data'));
+    }
+
+    public function update(Request $request, string $id)
+    {
+        $vacina = Vacina::findOrFail($id);
+        $data = $this->validateForm($request, $vacina->lote);
+
+        $vacina->update($data);
+
+        return redirect()->route('vacina.index')->with('success', 'Vacina atualizada com sucesso!');
+    }
+
+    public function destroy(string $id)
+    {
+        Vacina::destroy($id);
+
+        return redirect()->route('vacina.index')->with('success', 'Vacina removida com sucesso!');
+    }
+
+    public function search(Request $request)
+    {
+        $allowed = ['lote', 'nome', 'fabricante'];
+        $campo = in_array($request->tipo, $allowed, true) ? $request->tipo : 'nome';
+
+        if (!empty($request->valor)) {
+            $dados = Vacina::where($campo, 'like', "%{$request->valor}%")
+                ->orderBy('nome')
+                ->get();
+        } else {
+            $dados = Vacina::orderBy('nome')->get();
+        }
+
+        return view('vacina.list', compact('dados'));
+    }
+}

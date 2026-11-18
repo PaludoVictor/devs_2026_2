@@ -24,6 +24,7 @@ class Produto extends Model
         'preco',
         'qtd_atual',
         'qtd_minima',
+        'imagem',
     ];
 
     protected $casts = [
