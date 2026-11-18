@@ -19,7 +19,8 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
             $table->string('cargo');
-            $table->boolean('ativo')->default(true);
+            $table->decimal('salario', 10, 2);
+            $table->date('data_admissao');
             $table->timestamps();
         });
 
@@ -27,6 +28,8 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
             $table->string('crmv')->unique();
+            $table->decimal('salario', 10, 2);
+            $table->string('especializacao');
             $table->timestamps();
         });
 

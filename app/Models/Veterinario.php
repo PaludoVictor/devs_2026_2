@@ -15,14 +15,13 @@ class Veterinario extends Model
     protected $fillable = [
         'user_id',
         'crmv',
+        'salario',
+        'especializacao',
     ];
 
     protected $casts = [
         'user_id' => 'integer',
-    ];
-
-    protected $cast = [
-        'user_id' => 'integer',
+        'salario' => 'float',
     ];
 
     public function user()

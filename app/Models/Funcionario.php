@@ -15,17 +15,14 @@ class Funcionario extends Model
     protected $fillable = [
         'user_id',
         'cargo',
-        'ativo',
+        'salario',
+        'data_admissao',
     ];
 
     protected $casts = [
         'user_id' => 'integer',
-        'ativo' => 'boolean',
-    ];
-
-    protected $cast = [
-        'user_id' => 'integer',
-        'ativo' => 'boolean',
+        'salario' => 'float',
+        'data_admissao' => 'date',
     ];
 
     public function user()

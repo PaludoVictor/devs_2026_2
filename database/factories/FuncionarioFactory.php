@@ -21,7 +21,8 @@ class FuncionarioFactory extends Factory
                 'Tosador',
                 'Gerente',
             ]),
-            'ativo' => fake()->boolean(90),
+            'salario' => fake()->randomFloat(2, 1800, 6500),
+            'data_admissao' => fake()->dateTimeBetween('-5 years', 'now')->format('Y-m-d'),
         ];
     }
 }
