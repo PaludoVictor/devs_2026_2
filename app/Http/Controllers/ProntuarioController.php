@@ -13,8 +13,9 @@ class ProntuarioController extends Controller
         $dados = Prontuario::with(['atendimento.pet', 'atendimento.veterinario.user'])
             ->orderByDesc('id')
             ->get();
+        $atendimentos = Atendimento::with('pet')->has('prontuario')->orderByDesc('data_atendimento')->get();
 
-        return view('prontuario.list', compact('dados'));
+        return view('prontuario.list', compact('dados', 'atendimentos'));
     }
 
     public function create()
@@ -30,7 +31,7 @@ class ProntuarioController extends Controller
     private function validateForm(Request $request, ?int $id = null): array
     {
         return $request->validate([
-            'atendimento_id' => 'required|exists:atendimento,id|unique:prontuario,atendimento_id,' . $id,
+            'atendimento_id' => 'required|exists:atendimento,id|unique:prontuario,atendimento_id,'.$id,
             'sintomas' => 'required|string',
             'diagnostico' => 'required|string',
             'prescricao' => 'required|string',
@@ -85,7 +86,8 @@ class ProntuarioController extends Controller
 
     public function search(Request $request)
     {
-        if (!empty($request->valor)) {
+        $request->validate(['atendimento_id' => 'nullable|exists:atendimento,id']);
+        if (! empty($request->valor)) {
             $valor = $request->valor;
 
             if ($request->tipo === 'pet') {
@@ -107,6 +109,11 @@ class ProntuarioController extends Controller
                 ->get();
         }
 
-        return view('prontuario.list', compact('dados'));
+        if ($request->filled('atendimento_id')) {
+            $dados = $dados->where('atendimento_id', $request->atendimento_id);
+        }
+        $atendimentos = Atendimento::with('pet')->has('prontuario')->orderByDesc('data_atendimento')->get();
+
+        return view('prontuario.list', compact('dados', 'atendimentos'));
     }
 }

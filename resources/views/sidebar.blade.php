@@ -1,4 +1,4 @@
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+<nav class="navbar navbar-expand-lg app-navbar bg-white border-bottom py-3">
     <div class="container">
         <a class="navbar-brand fw-bold" href="{{ url('/') }}">PetShop Amigo Fiel</a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain"
@@ -47,14 +47,14 @@
                     </li>
                 </ul>
 
-                <div class="d-flex align-items-center gap-3 text-white">
+                <div class="d-flex flex-wrap align-items-center gap-3 navbar-account">
                     <span class="small">
                         {{ auth()->user()->name }}
-                        <span class="badge bg-secondary text-capitalize ms-1">{{ $tipo }}</span>
+                        <span class="badge text-bg-light border text-capitalize ms-1">{{ $tipo }}</span>
                     </span>
                     <form action="{{ route('logout') }}" method="post" class="m-0">
                         @csrf
-                        <button type="submit" class="btn btn-sm btn-outline-light">Sair</button>
+                        <button type="submit" class="btn btn-sm btn-outline-secondary">Sair</button>
                     </form>
                 </div>
             @else

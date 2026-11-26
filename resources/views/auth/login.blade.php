@@ -4,7 +4,7 @@
     <div class="row justify-content-center mt-4">
         <div class="col-md-5">
             <div class="card shadow-sm">
-                <div class="card-header bg-dark text-white">
+                <div class="card-header bg-white">
                     <h4 class="mb-0">Entrar no Sistema</h4>
                 </div>
                 <div class="card-body">

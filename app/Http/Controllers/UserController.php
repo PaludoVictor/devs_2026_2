@@ -6,6 +6,7 @@ use App\Charts\UsuarioPorTipoChart;
 use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class UserController extends Controller
 {
@@ -27,9 +28,9 @@ class UserController extends Controller
 
         return $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|email|max:255|unique:users,email,' . $id,
+            'email' => 'required|email|max:255|unique:users,email,'.$id,
             'password' => $passwordRule,
-            'cpf' => 'required|string|max:20|unique:users,cpf,' . $id,
+            'cpf' => 'required|string|max:20|unique:users,cpf,'.$id,
             'telefone' => 'nullable|string|max:20',
             'endereco' => 'nullable|string|max:255',
             'tipo' => 'required|in:cliente,funcionario,veterinario',
@@ -65,20 +66,29 @@ class UserController extends Controller
 
     public function update(Request $request, string $id)
     {
+        $usuario = User::findOrFail($id);
         $data = $this->validateForm($request, (int) $id);
+
+        if ($data['tipo'] !== $usuario->tipo && ($usuario->pets()->exists() || $usuario->ordensServico()->exists() || $usuario->funcionario()->exists() || $usuario->veterinario()->exists())) {
+            throw ValidationException::withMessages(['tipo' => 'O perfil não pode ser alterado enquanto houver registros vinculados ao usuário.']);
+        }
 
         if (empty($data['password'])) {
             unset($data['password']);
         }
 
-        User::findOrFail($id)->update($data);
+        $usuario->update($data);
 
         return redirect()->route('usuario.index')->with('success', 'Usuário atualizado com sucesso!');
     }
 
     public function destroy(string $id)
     {
-        User::destroy($id);
+        $usuario = User::findOrFail($id);
+        if ($usuario->id === auth()->id() || $usuario->pets()->exists() || $usuario->ordensServico()->exists() || $usuario->funcionario()->exists() || $usuario->veterinario()->exists()) {
+            return redirect()->route('usuario.index')->with('error', 'Não é possível excluir sua própria conta ou um usuário com registros vinculados.');
+        }
+        $usuario->delete();
 
         return redirect()->route('usuario.index')->with('success', 'Usuário removido com sucesso!');
     }
@@ -88,7 +98,7 @@ class UserController extends Controller
         $allowed = ['name', 'email', 'cpf', 'telefone', 'tipo'];
         $tipo = in_array($request->tipo, $allowed, true) ? $request->tipo : 'name';
 
-        if (!empty($request->valor)) {
+        if (! empty($request->valor)) {
             $dados = User::where($tipo, 'like', "%{$request->valor}%")
                 ->orderBy('name')
                 ->get();

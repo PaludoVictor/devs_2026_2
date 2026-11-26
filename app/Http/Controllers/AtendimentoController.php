@@ -71,14 +71,18 @@ class AtendimentoController extends Controller
 
     public function destroy(string $id)
     {
-        Atendimento::destroy($id);
+        $atendimento = Atendimento::findOrFail($id);
+        if ($atendimento->prontuario()->exists()) {
+            return redirect()->route('atendimento.index')->with('error', 'Não é possível excluir um atendimento com prontuário vinculado.');
+        }
+        $atendimento->delete();
 
         return redirect()->route('atendimento.index')->with('success', 'Atendimento removido com sucesso!');
     }
 
     public function search(Request $request)
     {
-        if (!empty($request->valor)) {
+        if (! empty($request->valor)) {
             $valor = $request->valor;
 
             if ($request->tipo === 'pet') {

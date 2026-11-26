@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Vacina;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class VacinaController extends Controller
 {
@@ -22,12 +23,13 @@ class VacinaController extends Controller
     private function validateForm(Request $request, ?string $loteAtual = null): array
     {
         return $request->validate([
-            'lote' => 'required|string|max:50|unique:vacina,lote,' . $loteAtual . ',lote',
+            'lote' => ['required', 'string', 'max:50', Rule::unique('vacina', 'lote')->ignore($loteAtual, 'lote'), ...($loteAtual !== null ? [Rule::in([$loteAtual])] : [])],
             'nome' => 'required|string|max:255',
             'fabricante' => 'required|string|max:255',
         ], [
             'lote.required' => 'O campo Lote é obrigatório.',
             'lote.unique' => 'Este Lote já está cadastrado.',
+            'lote.in' => 'O lote não pode ser alterado na edição.',
             'nome.required' => 'O campo Nome é obrigatório.',
             'fabricante.required' => 'O campo Fabricante é obrigatório.',
         ]);
@@ -61,7 +63,11 @@ class VacinaController extends Controller
 
     public function destroy(string $id)
     {
-        Vacina::destroy($id);
+        $vacina = Vacina::findOrFail($id);
+        if ($vacina->historicoVacinas()->exists()) {
+            return redirect()->route('vacina.index')->with('error', 'Não é possível excluir uma vacina com aplicações vinculadas.');
+        }
+        $vacina->delete();
 
         return redirect()->route('vacina.index')->with('success', 'Vacina removida com sucesso!');
     }
@@ -71,7 +77,7 @@ class VacinaController extends Controller
         $allowed = ['lote', 'nome', 'fabricante'];
         $campo = in_array($request->tipo, $allowed, true) ? $request->tipo : 'nome';
 
-        if (!empty($request->valor)) {
+        if (! empty($request->valor)) {
             $dados = Vacina::where($campo, 'like', "%{$request->valor}%")
                 ->orderBy('nome')
                 ->get();

@@ -24,16 +24,16 @@ Route::middleware('auth')->group(function () {
     Route::middleware('tipo:funcionario')->group(function () {
         Route::get('/usuario/report', [UserController::class, 'report'])->name('usuario.report');
         Route::get('/usuario/chart', [UserController::class, 'chart'])->name('usuario.chart');
-        Route::resource('usuario', UserController::class);
+        Route::resource('usuario', UserController::class)->except('show');
         Route::post('/usuario/search', [UserController::class, 'search'])->name('usuario.search');
 
-        Route::resource('funcionario', FuncionarioController::class);
+        Route::resource('funcionario', FuncionarioController::class)->except('show');
         Route::post('/funcionario/search', [FuncionarioController::class, 'search'])->name('funcionario.search');
 
-        Route::resource('veterinario', VeterinarioController::class);
+        Route::resource('veterinario', VeterinarioController::class)->except('show');
         Route::post('/veterinario/search', [VeterinarioController::class, 'search'])->name('veterinario.search');
 
-        Route::resource('produto', ProdutoController::class);
+        Route::resource('produto', ProdutoController::class)->except('show');
         Route::post('/produto/search', [ProdutoController::class, 'search'])->name('produto.search');
 
         Route::get('/pet/report', [PetController::class, 'report'])->name('pet.report');
@@ -42,18 +42,18 @@ Route::middleware('auth')->group(function () {
 
     // Área Clínica (Veterinário)
     Route::middleware('tipo:veterinario')->group(function () {
-        Route::resource('vacina', VacinaController::class);
+        Route::resource('vacina', VacinaController::class)->except('show');
         Route::post('/vacina/search', [VacinaController::class, 'search'])->name('vacina.search');
 
-        Route::resource('atendimento', AtendimentoController::class);
+        Route::resource('atendimento', AtendimentoController::class)->except('show');
         Route::post('/atendimento/search', [AtendimentoController::class, 'search'])->name('atendimento.search');
 
-        Route::resource('prontuario', ProntuarioController::class);
+        Route::resource('prontuario', ProntuarioController::class)->except('show');
         Route::post('/prontuario/search', [ProntuarioController::class, 'search'])->name('prontuario.search');
     });
 
     // Pets e Histórico (Cliente vê apenas os seus; Funcionário/Veterinário veem todos)
-    Route::resource('pet', PetController::class);
+    Route::resource('pet', PetController::class)->except('show');
     Route::post('/pet/search', [PetController::class, 'search'])->name('pet.search');
     Route::get('/pet/{id}/historico', [PetController::class, 'historico'])->name('pet.historico');
 });

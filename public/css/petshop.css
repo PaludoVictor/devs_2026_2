@@ -1,0 +1,174 @@
+:root {
+    --bs-primary: #176b52;
+    --bs-primary-rgb: 23, 107, 82;
+    --bs-link-color: #176b52;
+    --bs-link-hover-color: #10533f;
+    --bs-body-color: #243c34;
+    --bs-body-bg: #f5f8f6;
+    --bs-border-color: #dfe8e2;
+}
+
+body {
+    min-height: 100vh;
+}
+
+.app-navbar .navbar-brand {
+    color: #176b52;
+    letter-spacing: -.035em;
+    margin-right: 1.75rem;
+}
+
+.app-navbar .navbar-nav {
+    gap: .2rem;
+}
+
+.app-navbar .nav-link {
+    border-radius: .6rem;
+    color: #576c63;
+    font-size: .9rem;
+    padding: .55rem .7rem;
+}
+
+.app-navbar .nav-link:hover,
+.app-navbar .nav-link.active {
+    background: #eaf3ee;
+    color: #12563f;
+}
+
+.app-navbar .nav-link.active {
+    font-weight: 600;
+}
+
+.navbar-account {
+    margin-left: 1rem;
+}
+
+.app-main h1,
+.app-main h3,
+.app-main h4 {
+    letter-spacing: -.035em;
+    font-weight: 650;
+}
+
+.card {
+    --bs-card-bg: #fff;
+    --bs-card-border-color: #dfe8e2;
+    --bs-card-border-radius: 1rem;
+    --bs-card-inner-border-radius: calc(1rem - 1px);
+    overflow: hidden;
+}
+
+.card.shadow-sm {
+    box-shadow: 0 3px 16px rgba(32, 66, 47, .035) !important;
+}
+
+.card-header {
+    padding: 1.25rem 1.5rem;
+}
+
+.module-card {
+    transition: border-color .16s ease, box-shadow .16s ease;
+}
+
+.module-card:hover {
+    border-color: #9fbfad;
+    box-shadow: 0 6px 22px rgba(32, 66, 47, .07);
+}
+
+.module-card .card-title {
+    font-size: 1.1rem;
+    letter-spacing: -.02em;
+}
+
+.btn {
+    --bs-btn-border-radius: .6rem;
+    --bs-btn-padding-x: 1rem;
+    --bs-btn-padding-y: .55rem;
+    font-weight: 500;
+}
+
+.btn-primary,
+.btn-success {
+    --bs-btn-bg: #176b52;
+    --bs-btn-border-color: #176b52;
+    --bs-btn-hover-bg: #10533f;
+    --bs-btn-hover-border-color: #10533f;
+    --bs-btn-active-bg: #0e4736;
+    --bs-btn-active-border-color: #0e4736;
+    --bs-btn-focus-shadow-rgb: 23, 107, 82;
+    --bs-btn-disabled-bg: #176b52;
+    --bs-btn-disabled-border-color: #176b52;
+}
+
+.form-label {
+    color: #576c63;
+    font-size: .875rem;
+    font-weight: 500;
+}
+
+.form-control,
+.form-select {
+    background-color: #fff;
+    border-radius: .6rem;
+    padding-top: .6rem;
+    padding-bottom: .6rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #75a98c;
+    box-shadow: 0 0 0 .2rem rgba(23, 107, 82, .12);
+}
+
+.table {
+    --bs-table-color: #354e43;
+    --bs-table-striped-bg: #f8faf9;
+    --bs-table-hover-bg: #eff6f1;
+}
+
+.table > :not(caption) > * > * {
+    padding: 1rem;
+}
+
+.table-light {
+    --bs-table-bg: #edf3ef;
+    --bs-table-color: #50685b;
+}
+
+.table thead th {
+    font-size: .8rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.table .text-end {
+    white-space: nowrap;
+}
+
+@media (max-width: 991.98px) {
+    .app-navbar .navbar-collapse {
+        padding-top: 1rem;
+    }
+
+    .navbar-account {
+        border-top: 1px solid var(--bs-border-color);
+        margin: 1rem 0 0;
+        padding-top: 1rem;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .crud-header > .d-flex {
+        width: 100%;
+    }
+
+    .card-header {
+        padding: 1rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .module-card {
+        transition: none;
+    }
+}

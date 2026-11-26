@@ -1,8 +1,8 @@
 @extends('main')
-@section('titulo', 'Listagem de Vacinas')
+@section('titulo', 'Vacinas')
 @section('conteudo')
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h3 class="mb-0">Listagem de Vacinas</h3>
+    <div class="crud-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <h3 class="mb-0">Vacinas</h3>
         <a href="{{ route('vacina.create') }}" class="btn btn-success">Nova Vacina</a>
     </div>
 
@@ -36,7 +36,7 @@
     <div class="card shadow-sm">
         <div class="table-responsive">
             <table class="table table-striped table-hover align-middle mb-0">
-                <thead class="table-dark">
+                <thead class="table-light">
                     <tr>
                         <th scope="col">Lote</th>
                         <th scope="col">Nome</th>

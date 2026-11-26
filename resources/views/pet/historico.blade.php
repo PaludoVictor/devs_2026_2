@@ -23,7 +23,7 @@
     </div>
 
     <div class="card shadow-sm mb-4">
-        <div class="card-header bg-dark text-white">
+        <div class="card-header bg-white">
             <h5 class="mb-0">Atendimentos Clínicos e Prontuários</h5>
         </div>
         <div class="table-responsive">
@@ -57,7 +57,7 @@
     </div>
 
     <div class="card shadow-sm">
-        <div class="card-header bg-dark text-white">
+        <div class="card-header bg-white">
             <h5 class="mb-0">Histórico de Vacinação</h5>
         </div>
         <div class="table-responsive">

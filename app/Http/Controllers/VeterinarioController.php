@@ -25,9 +25,9 @@ class VeterinarioController extends Controller
     private function validateForm(Request $request, ?int $id = null): array
     {
         return $request->validate([
-            'user_id' => 'required|exists:users,id|unique:veterinario,user_id,' . $id,
-            'crmv' => 'required|string|max:255|unique:veterinario,crmv,' . $id,
-            'salario' => 'required|numeric|min:0',
+            'user_id' => 'required|exists:users,id,tipo,veterinario|unique:veterinario,user_id,'.$id,
+            'crmv' => 'required|string|max:255|unique:veterinario,crmv,'.$id,
+            'salario' => 'required|numeric|min:0|max:99999999.99',
             'especializacao' => 'required|string|max:255',
         ], [
             'user_id.required' => 'O campo Usuário é obrigatório.',
@@ -70,14 +70,18 @@ class VeterinarioController extends Controller
 
     public function destroy(string $id)
     {
-        Veterinario::destroy($id);
+        $veterinario = Veterinario::findOrFail($id);
+        if ($veterinario->atendimentos()->exists() || $veterinario->historicoVacinas()->exists()) {
+            return redirect()->route('veterinario.index')->with('error', 'Não é possível excluir um veterinário com atendimentos ou vacinações vinculados.');
+        }
+        $veterinario->delete();
 
         return redirect()->route('veterinario.index')->with('success', 'Veterinário removido com sucesso!');
     }
 
     public function search(Request $request)
     {
-        if (!empty($request->valor)) {
+        if (! empty($request->valor)) {
             $valor = $request->valor;
 
             if ($request->tipo === 'nome') {

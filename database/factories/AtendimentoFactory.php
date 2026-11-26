@@ -15,8 +15,8 @@ class AtendimentoFactory extends Factory
     public function definition(): array
     {
         return [
-            'pet_id' => (Pet::All()->random())->id,
-            'veterinario_id' => (Veterinario::All()->random())->id,
+            'pet_id' => Pet::inRandomOrder()->value('id') ?? Pet::factory(),
+            'veterinario_id' => Veterinario::inRandomOrder()->value('id') ?? Veterinario::factory(),
             'data_atendimento' => fake()->dateTimeBetween('-1 year', 'now'),
         ];
     }

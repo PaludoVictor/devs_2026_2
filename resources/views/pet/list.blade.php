@@ -1,9 +1,9 @@
 @extends('main')
-@section('titulo', 'Listagem de Pets')
+@section('titulo', 'Pets')
 @section('conteudo')
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h3 class="mb-0">{{ auth()->user()->tipo === 'cliente' ? 'Meus Pets' : 'Listagem de Pets' }}</h3>
-        <div class="d-flex gap-2">
+    <div class="crud-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <h3 class="mb-0">{{ auth()->user()->tipo === 'cliente' ? 'Meus Pets' : 'Pets' }}</h3>
+        <div class="d-flex flex-wrap gap-2">
             @if (auth()->user()->tipo === 'funcionario')
                 <a href="{{ route('pet.chart') }}" class="btn btn-info text-white">Gráfico por Espécie</a>
                 <a href="{{ route('pet.report') }}" class="btn btn-dark">Relatório PDF</a>
@@ -37,6 +37,17 @@
                         <button type="submit" class="btn btn-primary w-100">Buscar</button>
                         <a href="{{ route('pet.index') }}" class="btn btn-outline-secondary">Limpar</a>
                     </div>
+                    @if (auth()->user()->tipo !== 'cliente')
+                        <div class="col-md-6">
+                            <label for="cliente_id" class="form-label">Filtrar por tutor</label>
+                            <select name="cliente_id" id="cliente_id" class="form-select">
+                                <option value="">Todos os tutores</option>
+                                @foreach ($clientes as $cliente)
+                                    <option value="{{ $cliente->id }}" {{ request('cliente_id') == $cliente->id ? 'selected' : '' }}>{{ $cliente->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    @endif
                 </div>
             </form>
         </div>
@@ -45,7 +56,7 @@
     <div class="card shadow-sm">
         <div class="table-responsive">
             <table class="table table-striped table-hover align-middle mb-0">
-                <thead class="table-dark">
+                <thead class="table-light">
                     <tr>
                         <th scope="col">#</th>
                         <th scope="col">Imagem</th>

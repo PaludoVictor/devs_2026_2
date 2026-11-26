@@ -21,7 +21,7 @@ class PetFactory extends Factory
         $especie = fake()->randomElement(array_keys($racas));
 
         return [
-            'cliente_id' => (User::where('tipo', 'cliente')->get()->random())->id,
+            'cliente_id' => User::where('tipo', 'cliente')->inRandomOrder()->value('id') ?? User::factory()->cliente(),
             'nome' => fake()->randomElement([
                 'Thor', 'Luna', 'Mel', 'Bob', 'Nina', 'Max', 'Belinha',
                 'Simba', 'Fred', 'Lola', 'Pipoca', 'Toby', 'Amora', 'Paçoca',

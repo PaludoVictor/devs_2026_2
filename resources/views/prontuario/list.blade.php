@@ -1,8 +1,8 @@
 @extends('main')
-@section('titulo', 'Listagem de Prontuários')
+@section('titulo', 'Prontuários')
 @section('conteudo')
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h3 class="mb-0">Listagem de Prontuários</h3>
+    <div class="crud-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <h3 class="mb-0">Prontuários</h3>
         <a href="{{ route('prontuario.create') }}" class="btn btn-success">Novo Prontuário</a>
     </div>
 
@@ -29,6 +29,17 @@
                         <button type="submit" class="btn btn-primary w-100">Buscar</button>
                         <a href="{{ route('prontuario.index') }}" class="btn btn-outline-secondary">Limpar</a>
                     </div>
+                    <div class="col-md-6">
+                        <label for="atendimento_id" class="form-label">Filtrar por atendimento</label>
+                        <select name="atendimento_id" id="atendimento_id" class="form-select">
+                            <option value="">Todos os atendimentos</option>
+                            @foreach ($atendimentos as $atendimento)
+                                <option value="{{ $atendimento->id }}" {{ request('atendimento_id') == $atendimento->id ? 'selected' : '' }}>
+                                    {{ $atendimento->pet->nome ?? '-' }} — {{ $atendimento->data_atendimento->format('d/m/Y H:i') }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
                 </div>
             </form>
         </div>
@@ -37,7 +48,7 @@
     <div class="card shadow-sm">
         <div class="table-responsive">
             <table class="table table-striped table-hover align-middle mb-0">
-                <thead class="table-dark">
+                <thead class="table-light">
                     <tr>
                         <th scope="col">#</th>
                         <th scope="col">Pet</th>

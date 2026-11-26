@@ -33,8 +33,9 @@ class PetController extends Controller
         }
 
         $dados = $query->get();
+        $clientes = $this->isCliente() ? collect() : User::where('tipo', 'cliente')->orderBy('name')->get();
 
-        return view('pet.list', compact('dados'));
+        return view('pet.list', compact('dados', 'clientes'));
     }
 
     public function create()
@@ -52,12 +53,12 @@ class PetController extends Controller
             'nome' => 'required|string|max:255',
             'especie' => 'required|string|max:100',
             'raca' => 'required|string|max:100',
-            'peso' => 'nullable|numeric|min:0',
+            'peso' => 'nullable|numeric|min:0|max:999999.99',
             'imagem' => 'nullable|image|mimes:png,jpg,jpeg|max:2048',
         ];
 
-        if (!$this->isCliente()) {
-            $rules['cliente_id'] = 'required|exists:users,id';
+        if (! $this->isCliente()) {
+            $rules['cliente_id'] = 'required|exists:users,id,tipo,cliente';
         }
 
         $data = $request->validate($rules, [
@@ -128,6 +129,10 @@ class PetController extends Controller
         $pet = Pet::findOrFail($id);
         $this->authorizePet($pet);
 
+        if ($pet->atendimentos()->exists() || $pet->historicoVacinas()->exists() || $pet->itensServico()->exists()) {
+            return redirect()->route('pet.index')->with('error', 'Não é possível excluir um pet com histórico clínico, vacinal ou serviços vinculados.');
+        }
+
         if ($pet->imagem && Storage::disk('public')->exists($pet->imagem)) {
             Storage::disk('public')->delete($pet->imagem);
         }
@@ -156,16 +161,19 @@ class PetController extends Controller
 
     public function search(Request $request)
     {
+        $request->validate(['cliente_id' => 'nullable|exists:users,id,tipo,cliente']);
         $query = Pet::with('cliente')->orderBy('nome');
 
         if ($this->isCliente()) {
             $query->where('cliente_id', Auth::id());
+        } elseif ($request->filled('cliente_id')) {
+            $query->where('cliente_id', $request->cliente_id);
         }
 
-        if (!empty($request->valor)) {
+        if (! empty($request->valor)) {
             $valor = $request->valor;
 
-            if ($request->tipo === 'cliente' && !$this->isCliente()) {
+            if ($request->tipo === 'cliente' && ! $this->isCliente()) {
                 $query->whereHas('cliente', fn ($q) => $q->where('name', 'like', "%{$valor}%"));
             } else {
                 $allowed = ['nome', 'especie', 'raca'];
@@ -175,8 +183,9 @@ class PetController extends Controller
         }
 
         $dados = $query->get();
+        $clientes = $this->isCliente() ? collect() : User::where('tipo', 'cliente')->orderBy('name')->get();
 
-        return view('pet.list', compact('dados'));
+        return view('pet.list', compact('dados', 'clientes'));
     }
 
     public function report()

@@ -1,8 +1,8 @@
 @extends('main')
-@section('titulo', 'Listagem de Atendimentos')
+@section('titulo', 'Atendimentos')
 @section('conteudo')
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h3 class="mb-0">Listagem de Atendimentos</h3>
+    <div class="crud-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <h3 class="mb-0">Atendimentos</h3>
         <a href="{{ route('atendimento.create') }}" class="btn btn-success">Novo Atendimento</a>
     </div>
 
@@ -36,7 +36,7 @@
     <div class="card shadow-sm">
         <div class="table-responsive">
             <table class="table table-striped table-hover align-middle mb-0">
-                <thead class="table-dark">
+                <thead class="table-light">
                     <tr>
                         <th scope="col">#</th>
                         <th scope="col">Pet</th>

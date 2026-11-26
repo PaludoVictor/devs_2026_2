@@ -7,12 +7,13 @@
     <title>@yield('titulo', 'PetShop - Sistema de Gestão')</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
         integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link href="{{ asset('css/petshop.css') }}" rel="stylesheet">
 </head>
 
-<body class="bg-light">
+<body>
     @include('sidebar')
 
-    <main class="container py-4">
+    <main class="container app-main py-4 py-lg-5">
         @if (session('success'))
             <div class="alert alert-success alert-dismissible fade show" role="alert">
                 {{ session('success') }}

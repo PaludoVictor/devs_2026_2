@@ -8,7 +8,7 @@
     @endphp
 
     <div class="card shadow-sm">
-        <div class="card-header bg-dark text-white">
+        <div class="card-header bg-white">
             <h4 class="mb-0">{{ !empty($data->id) ? 'Editar Pet' : 'Novo Pet' }}</h4>
         </div>
         <div class="card-body">
