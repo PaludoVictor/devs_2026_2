@@ -8,7 +8,7 @@
         <div class="collapse navbar-collapse" id="navbarMain">
             @auth
                 @php($tipo = auth()->user()->tipo)
-                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <ul class="navbar-nav flex-wrap me-auto mb-2 mb-lg-0">
                     <li class="nav-item">
                         <a class="nav-link {{ request()->is('/') ? 'active' : '' }}" href="{{ url('/') }}">Início</a>
                     </li>
@@ -28,7 +28,7 @@
                         </li>
                     @endif
 
-                    @if ($tipo === 'veterinario')
+                    @if (in_array($tipo, ['veterinario', 'funcionario'], true))
                         <li class="nav-item">
                             <a class="nav-link {{ request()->is('atendimento*') ? 'active' : '' }}" href="{{ route('atendimento.index') }}">Atendimentos</a>
                         </li>
@@ -37,6 +37,9 @@
                         </li>
                         <li class="nav-item">
                             <a class="nav-link {{ request()->is('vacina*') ? 'active' : '' }}" href="{{ route('vacina.index') }}">Vacinas</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->is('historico-vacinas*') ? 'active' : '' }}" href="{{ route('historico-vacinas.index') }}">Histórico de Vacinas</a>
                         </li>
                     @endif
 

@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use Database\Factories\PetFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Pet extends Model
 {
-    /** @use HasFactory<\Database\Factories\PetFactory> */
+    /** @use HasFactory<PetFactory> */
     use HasFactory;
 
     protected $table = 'pet';
@@ -66,7 +67,7 @@ class Pet extends Model
             'id',
             'lote'
         )
-            ->withPivot('data_aplicacao', 'proxima_dose', 'veterinario_id')
+            ->withPivot('id', 'data_aplicacao', 'proxima_dose', 'veterinario_id')
             ->withTimestamps();
     }
 }

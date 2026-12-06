@@ -19,12 +19,12 @@ class HistoricoVacinaFactory extends Factory
         $dataAplicacao = Carbon::instance(fake()->dateTimeBetween('-1 year', 'now'));
 
         return [
-            'pet_id' => (Pet::All()->random())->id,
-            'vacina_lote' => (Vacina::All()->random())->lote,
+            'pet_id' => Pet::inRandomOrder()->value('id') ?? Pet::factory(),
+            'vacina_lote' => Vacina::inRandomOrder()->value('lote') ?? Vacina::factory(),
             'data_aplicacao' => $dataAplicacao->toDateString(),
             // revacinação anual
             'proxima_dose' => $dataAplicacao->copy()->addYear()->toDateString(),
-            'veterinario_id' => (Veterinario::All()->random())->id,
+            'veterinario_id' => Veterinario::inRandomOrder()->value('id') ?? Veterinario::factory(),
         ];
     }
 }

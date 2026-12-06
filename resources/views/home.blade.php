@@ -62,7 +62,7 @@
             </div>
         @endif
 
-        @if ($tipo === 'veterinario')
+        @if (in_array($tipo, ['veterinario', 'funcionario'], true))
             <div class="col-md-4 col-lg-3">
                 <div class="card module-card h-100">
                     <div class="card-body d-flex flex-column align-items-start justify-content-between gap-4 p-4">
@@ -87,6 +87,17 @@
                     </div>
                 </div>
             </div>
+            <div class="col-md-4 col-lg-3">
+                <div class="card module-card h-100">
+                    <div class="card-body d-flex flex-column align-items-start justify-content-between gap-4 p-4">
+                        <h5 class="card-title mb-0 fw-semibold">Histórico de Vacinas</h5>
+                        <a href="{{ route('historico-vacinas.index') }}" class="btn btn-primary">Acessar</a>
+                    </div>
+                </div>
+            </div>
+        @endif
+
+        @if ($tipo === 'veterinario')
             <div class="col-md-4 col-lg-3">
                 <div class="card module-card h-100">
                     <div class="card-body d-flex flex-column align-items-start justify-content-between gap-4 p-4">

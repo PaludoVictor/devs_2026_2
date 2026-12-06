@@ -17,7 +17,7 @@ return new class extends Migration
 
         Schema::create('funcionario', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
+            $table->foreignId('user_id')->unique()->constrained('users')->cascadeOnDelete();
             $table->string('cargo');
             $table->decimal('salario', 10, 2);
             $table->date('data_admissao');
@@ -26,7 +26,7 @@ return new class extends Migration
 
         Schema::create('veterinario', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
+            $table->foreignId('user_id')->unique()->constrained('users')->cascadeOnDelete();
             $table->string('crmv')->unique();
             $table->decimal('salario', 10, 2);
             $table->string('especializacao');
@@ -112,6 +112,7 @@ return new class extends Migration
             $table->text('sintomas');
             $table->text('diagnostico');
             $table->text('prescricao');
+            $table->string('imagem')->nullable();
             $table->timestamps();
         });
 
@@ -143,6 +144,7 @@ return new class extends Migration
         Schema::dropIfExists('funcionario');
 
         Schema::table('users', function (Blueprint $table) {
+            $table->dropUnique(['cpf']);
             $table->dropColumn(['cpf', 'telefone', 'endereco', 'tipo']);
         });
     }

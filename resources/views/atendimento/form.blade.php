@@ -21,11 +21,11 @@
                 <div class="row g-3">
                     <div class="col-md-4">
                         <label for="pet_id" class="form-label">Pet</label>
-                        <select name="pet_id" id="pet_id" class="form-select">
+                        <select name="pet_id" id="pet_id" class="form-select" required>
                             <option value="">Selecione um pet...</option>
                             @foreach ($pets as $pet)
                                 <option value="{{ $pet->id }}"
-                                    {{ old('pet_id', $data->pet_id ?? '') == $pet->id ? 'selected' : '' }}>
+                                    {{ old('pet_id', $data->pet_id ?? request('pet_id')) == $pet->id ? 'selected' : '' }}>
                                     {{ $pet->nome }} ({{ $pet->cliente->name ?? '-' }})
                                 </option>
                             @endforeach
@@ -34,11 +34,11 @@
 
                     <div class="col-md-4">
                         <label for="veterinario_id" class="form-label">Veterinário</label>
-                        <select name="veterinario_id" id="veterinario_id" class="form-select">
+                        <select name="veterinario_id" id="veterinario_id" class="form-select" required>
                             <option value="">Selecione um veterinário...</option>
                             @foreach ($veterinarios as $vet)
                                 <option value="{{ $vet->id }}"
-                                    {{ old('veterinario_id', $data->veterinario_id ?? '') == $vet->id ? 'selected' : '' }}>
+                                    {{ old('veterinario_id', $data->veterinario_id ?? auth()->user()->veterinario?->id) == $vet->id ? 'selected' : '' }}>
                                     {{ $vet->user->name ?? '-' }} ({{ $vet->crmv }})
                                 </option>
                             @endforeach
@@ -47,7 +47,7 @@
 
                     <div class="col-md-4">
                         <label for="data_atendimento" class="form-label">Data e Hora</label>
-                        <input type="datetime-local" name="data_atendimento" id="data_atendimento" class="form-control"
+                        <input type="datetime-local" name="data_atendimento" id="data_atendimento" class="form-control" required
                             value="{{ old('data_atendimento', isset($data->data_atendimento) ? $data->data_atendimento->format('Y-m-d\TH:i') : '') }}">
                     </div>
                 </div>

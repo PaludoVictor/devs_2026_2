@@ -4,22 +4,25 @@ namespace App\Http\Controllers;
 
 use App\Models\Atendimento;
 use App\Models\Prontuario;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 
 class ProntuarioController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $dados = Prontuario::with(['atendimento.pet', 'atendimento.veterinario.user'])
-            ->orderByDesc('id')
-            ->get();
+        $dados = $this->filteredQuery($request)->get();
         $atendimentos = Atendimento::with('pet')->has('prontuario')->orderByDesc('data_atendimento')->get();
 
         return view('prontuario.list', compact('dados', 'atendimentos'));
     }
 
-    public function create()
+    public function create(Request $request)
     {
+        $request->validate(['atendimento_id' => 'nullable|integer|exists:atendimento,id']);
         $atendimentos = Atendimento::with(['pet', 'veterinario.user'])
             ->doesntHave('prontuario')
             ->orderByDesc('data_atendimento')
@@ -28,13 +31,14 @@ class ProntuarioController extends Controller
         return view('prontuario.form', compact('atendimentos'));
     }
 
-    private function validateForm(Request $request, ?int $id = null): array
+    private function validateForm(Request $request, ?Prontuario $prontuario = null): array
     {
         return $request->validate([
-            'atendimento_id' => 'required|exists:atendimento,id|unique:prontuario,atendimento_id,'.$id,
-            'sintomas' => 'required|string',
-            'diagnostico' => 'required|string',
-            'prescricao' => 'required|string',
+            'atendimento_id' => ['required', 'integer', 'exists:atendimento,id', Rule::unique('prontuario', 'atendimento_id')->ignore($prontuario)],
+            'sintomas' => 'required|string|max:10000',
+            'diagnostico' => 'required|string|max:10000',
+            'prescricao' => 'required|string|max:10000',
+            'imagem' => 'nullable|image|mimes:png,jpg,jpeg|max:2048',
         ], [
             'atendimento_id.required' => 'O campo Atendimento é obrigatório.',
             'atendimento_id.exists' => 'O atendimento selecionado não existe.',
@@ -42,12 +46,19 @@ class ProntuarioController extends Controller
             'sintomas.required' => 'O campo Sintomas é obrigatório.',
             'diagnostico.required' => 'O campo Diagnóstico é obrigatório.',
             'prescricao.required' => 'O campo Prescrição é obrigatório.',
+            'imagem.image' => 'O anexo deve ser uma imagem.',
+            'imagem.mimes' => 'A imagem deve ser PNG, JPG ou JPEG.',
+            'imagem.max' => 'A imagem deve ter no máximo 2 MB.',
         ]);
     }
 
     public function store(Request $request)
     {
         $data = $this->validateForm($request);
+
+        if ($request->hasFile('imagem')) {
+            $data['imagem'] = $request->file('imagem')->store('imagem/prontuario', 'public');
+        }
 
         Prontuario::create($data);
 
@@ -70,50 +81,76 @@ class ProntuarioController extends Controller
 
     public function update(Request $request, string $id)
     {
-        $data = $this->validateForm($request, (int) $id);
+        $prontuario = Prontuario::findOrFail($id);
+        $data = $this->validateForm($request, $prontuario);
+        $imagemAnterior = $prontuario->imagem;
 
-        Prontuario::findOrFail($id)->update($data);
+        if ($request->hasFile('imagem')) {
+            $data['imagem'] = $request->file('imagem')->store('imagem/prontuario', 'public');
+        } else {
+            unset($data['imagem']);
+        }
+
+        $prontuario->update($data);
+
+        if ($request->hasFile('imagem') && $imagemAnterior) {
+            Storage::disk('public')->delete($imagemAnterior);
+        }
 
         return redirect()->route('prontuario.index')->with('success', 'Prontuário atualizado com sucesso!');
     }
 
     public function destroy(string $id)
     {
-        Prontuario::destroy($id);
+        $prontuario = Prontuario::findOrFail($id);
+        $imagem = $prontuario->imagem;
+        $prontuario->delete();
+
+        if ($imagem) {
+            Storage::disk('public')->delete($imagem);
+        }
 
         return redirect()->route('prontuario.index')->with('success', 'Prontuário removido com sucesso!');
     }
 
-    public function search(Request $request)
+    private function filteredQuery(Request $request): Builder
     {
-        $request->validate(['atendimento_id' => 'nullable|exists:atendimento,id']);
-        if (! empty($request->valor)) {
-            $valor = $request->valor;
+        $request->validate([
+            'atendimento_id' => 'nullable|integer|exists:atendimento,id',
+            'tipo' => 'nullable|in:pet,sintomas,diagnostico,prescricao',
+            'valor' => 'nullable|string|max:255',
+        ]);
 
-            if ($request->tipo === 'pet') {
-                $dados = Prontuario::with(['atendimento.pet', 'atendimento.veterinario.user'])
-                    ->whereHas('atendimento.pet', fn ($q) => $q->where('nome', 'like', "%{$valor}%"))
-                    ->orderByDesc('id')
-                    ->get();
-            } else {
-                $allowed = ['sintomas', 'diagnostico', 'prescricao'];
-                $campo = in_array($request->tipo, $allowed, true) ? $request->tipo : 'diagnostico';
-                $dados = Prontuario::with(['atendimento.pet', 'atendimento.veterinario.user'])
-                    ->where($campo, 'like', "%{$valor}%")
-                    ->orderByDesc('id')
-                    ->get();
-            }
-        } else {
-            $dados = Prontuario::with(['atendimento.pet', 'atendimento.veterinario.user'])
-                ->orderByDesc('id')
-                ->get();
-        }
+        $query = Prontuario::with(['atendimento.pet.cliente', 'atendimento.veterinario.user'])->orderByDesc('id');
 
         if ($request->filled('atendimento_id')) {
-            $dados = $dados->where('atendimento_id', $request->atendimento_id);
+            $query->where('atendimento_id', $request->atendimento_id);
         }
-        $atendimentos = Atendimento::with('pet')->has('prontuario')->orderByDesc('data_atendimento')->get();
 
-        return view('prontuario.list', compact('dados', 'atendimentos'));
+        if ($request->filled('valor')) {
+            $valor = $request->valor;
+            $campo = $request->input('tipo') ?: 'pet';
+
+            if ($campo === 'pet') {
+                $query->whereHas('atendimento.pet', fn ($q) => $q->where('nome', 'like', "%{$valor}%"));
+            } else {
+                $query->where($campo, 'like', "%{$valor}%");
+            }
+        }
+
+        return $query;
+    }
+
+    public function search(Request $request)
+    {
+        return $this->index($request);
+    }
+
+    public function report(Request $request)
+    {
+        return Pdf::loadView('prontuario.report', [
+            'dados' => $this->filteredQuery($request)->get(),
+            'date' => now()->format('d/m/Y H:i'),
+        ])->setPaper('a4', 'landscape')->download('relatorio_prontuarios.pdf');
     }
 }

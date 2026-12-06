@@ -9,17 +9,44 @@ use Illuminate\Http\Request;
 
 class AtendimentoController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $dados = Atendimento::with(['pet.cliente', 'veterinario.user'])
-            ->orderByDesc('data_atendimento')
-            ->get();
+        $request->validate([
+            'pet_id' => 'nullable|integer|exists:pet,id',
+            'veterinario_id' => 'nullable|integer|exists:veterinario,id',
+            'tipo' => 'nullable|in:pet,veterinario,data',
+            'valor' => 'nullable|string|max:255',
+        ]);
+        $query = Atendimento::with(['pet.cliente', 'veterinario.user', 'prontuario']);
 
-        return view('atendimento.list', compact('dados'));
+        foreach (['pet_id', 'veterinario_id'] as $campo) {
+            if ($request->filled($campo)) {
+                $query->where($campo, $request->input($campo));
+            }
+        }
+
+        if ($request->filled('valor')) {
+            $valor = $request->valor;
+
+            if ($request->tipo === 'veterinario') {
+                $query->whereHas('veterinario.user', fn ($q) => $q->where('name', 'like', "%{$valor}%"));
+            } elseif ($request->tipo === 'data') {
+                $query->where('data_atendimento', 'like', "%{$valor}%");
+            } else {
+                $query->whereHas('pet', fn ($q) => $q->where('nome', 'like', "%{$valor}%"));
+            }
+        }
+
+        $dados = $query->orderByDesc('data_atendimento')->get();
+        $pets = Pet::with('cliente')->orderBy('nome')->get();
+        $veterinarios = Veterinario::with('user')->get()->sortBy('nome');
+
+        return view('atendimento.list', compact('dados', 'pets', 'veterinarios'));
     }
 
-    public function create()
+    public function create(Request $request)
     {
+        $request->validate(['pet_id' => 'nullable|integer|exists:pet,id']);
         $pets = Pet::with('cliente')->orderBy('nome')->get();
         $veterinarios = Veterinario::with('user')->get();
 
@@ -29,8 +56,8 @@ class AtendimentoController extends Controller
     private function validateForm(Request $request): array
     {
         return $request->validate([
-            'pet_id' => 'required|exists:pet,id',
-            'veterinario_id' => 'required|exists:veterinario,id',
+            'pet_id' => 'required|integer|exists:pet,id',
+            'veterinario_id' => 'required|integer|exists:veterinario,id',
             'data_atendimento' => 'required|date',
         ], [
             'pet_id.required' => 'O campo Pet é obrigatório.',
@@ -62,9 +89,10 @@ class AtendimentoController extends Controller
 
     public function update(Request $request, string $id)
     {
+        $atendimento = Atendimento::findOrFail($id);
         $data = $this->validateForm($request);
 
-        Atendimento::findOrFail($id)->update($data);
+        $atendimento->update($data);
 
         return redirect()->route('atendimento.index')->with('success', 'Atendimento atualizado com sucesso!');
     }
@@ -82,31 +110,6 @@ class AtendimentoController extends Controller
 
     public function search(Request $request)
     {
-        if (! empty($request->valor)) {
-            $valor = $request->valor;
-
-            if ($request->tipo === 'pet') {
-                $dados = Atendimento::with(['pet.cliente', 'veterinario.user'])
-                    ->whereHas('pet', fn ($q) => $q->where('nome', 'like', "%{$valor}%"))
-                    ->orderByDesc('data_atendimento')
-                    ->get();
-            } elseif ($request->tipo === 'veterinario') {
-                $dados = Atendimento::with(['pet.cliente', 'veterinario.user'])
-                    ->whereHas('veterinario.user', fn ($q) => $q->where('name', 'like', "%{$valor}%"))
-                    ->orderByDesc('data_atendimento')
-                    ->get();
-            } else {
-                $dados = Atendimento::with(['pet.cliente', 'veterinario.user'])
-                    ->where('data_atendimento', 'like', "%{$valor}%")
-                    ->orderByDesc('data_atendimento')
-                    ->get();
-            }
-        } else {
-            $dados = Atendimento::with(['pet.cliente', 'veterinario.user'])
-                ->orderByDesc('data_atendimento')
-                ->get();
-        }
-
-        return view('atendimento.list', compact('dados'));
+        return $this->index($request);
     }
 }

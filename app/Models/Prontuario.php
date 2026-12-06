@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use Database\Factories\ProntuarioFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Prontuario extends Model
 {
-    /** @use HasFactory<\Database\Factories\ProntuarioFactory> */
+    /** @use HasFactory<ProntuarioFactory> */
     use HasFactory;
 
     protected $table = 'prontuario';
@@ -17,13 +18,10 @@ class Prontuario extends Model
         'sintomas',
         'diagnostico',
         'prescricao',
+        'imagem',
     ];
 
     protected $casts = [
-        'atendimento_id' => 'integer',
-    ];
-
-    protected $cast = [
         'atendimento_id' => 'integer',
     ];
 

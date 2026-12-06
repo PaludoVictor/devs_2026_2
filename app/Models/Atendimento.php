@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use Database\Factories\AtendimentoFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Atendimento extends Model
 {
-    /** @use HasFactory<\Database\Factories\AtendimentoFactory> */
+    /** @use HasFactory<AtendimentoFactory> */
     use HasFactory;
 
     protected $table = 'atendimento';
@@ -19,12 +20,6 @@ class Atendimento extends Model
     ];
 
     protected $casts = [
-        'pet_id' => 'integer',
-        'veterinario_id' => 'integer',
-        'data_atendimento' => 'datetime',
-    ];
-
-    protected $cast = [
         'pet_id' => 'integer',
         'veterinario_id' => 'integer',
         'data_atendimento' => 'datetime',
