@@ -50,5 +50,7 @@ class DatabaseSeeder extends Seeder
                 'tipo' => 'funcionario',
             ])->getAttributes()
         );
+
+        $this->call(ClientePadraoSeeder::class);
     }
 }

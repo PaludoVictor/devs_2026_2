@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use Database\Factories\HistoricoVacinaFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class HistoricoVacina extends Model
 {
-    /** @use HasFactory<\Database\Factories\HistoricoVacinaFactory> */
+    /** @use HasFactory<HistoricoVacinaFactory> */
     use HasFactory;
 
     protected $table = 'historico_vacinas';
@@ -21,13 +22,6 @@ class HistoricoVacina extends Model
     ];
 
     protected $casts = [
-        'pet_id' => 'integer',
-        'veterinario_id' => 'integer',
-        'data_aplicacao' => 'date',
-        'proxima_dose' => 'date',
-    ];
-
-    protected $cast = [
         'pet_id' => 'integer',
         'veterinario_id' => 'integer',
         'data_aplicacao' => 'date',

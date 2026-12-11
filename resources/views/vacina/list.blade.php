@@ -3,7 +3,10 @@
 @section('conteudo')
     <div class="crud-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
         <h3 class="mb-0">Vacinas</h3>
-        <a href="{{ route('vacina.create') }}" class="btn btn-success">Nova Vacina</a>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ route('vacina.chart') }}" class="btn btn-outline-primary">Gráfico de aplicações</a>
+            <a href="{{ route('vacina.create') }}" class="btn btn-success">Nova Vacina</a>
+        </div>
     </div>
 
     <div class="card shadow-sm mb-4">
@@ -41,6 +44,7 @@
                         <th scope="col">Lote</th>
                         <th scope="col">Nome</th>
                         <th scope="col">Fabricante</th>
+                        <th scope="col">Aplicações</th>
                         <th scope="col" class="text-end">Ações</th>
                     </tr>
                 </thead>
@@ -50,6 +54,7 @@
                             <th scope="row">{{ $item->lote }}</th>
                             <td>{{ $item->nome }}</td>
                             <td>{{ $item->fabricante }}</td>
+                            <td><a href="{{ route('historico-vacinas.index', ['vacina_lote' => $item->lote]) }}">{{ $item->historico_vacinas_count }}</a></td>
                             <td class="text-end">
                                 <a class="btn btn-sm btn-warning" href="{{ route('vacina.edit', $item->lote) }}">Editar</a>
                                 <form action="{{ route('vacina.destroy', $item->lote) }}" method="post" class="d-inline">
@@ -62,7 +67,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="4" class="text-center py-4 text-muted">Nenhuma vacina encontrada.</td>
+                            <td colspan="5" class="text-center py-4 text-muted">Nenhuma vacina encontrada.</td>
                         </tr>
                     @endforelse
                 </tbody>

@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use Database\Factories\VacinaFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Vacina extends Model
 {
-    /** @use HasFactory<\Database\Factories\VacinaFactory> */
+    /** @use HasFactory<VacinaFactory> */
     use HasFactory;
 
     protected $table = 'vacina';
@@ -39,7 +40,7 @@ class Vacina extends Model
             'lote',
             'id'
         )
-            ->withPivot('data_aplicacao', 'proxima_dose', 'veterinario_id')
+            ->withPivot('id', 'data_aplicacao', 'proxima_dose', 'veterinario_id')
             ->withTimestamps();
     }
 }

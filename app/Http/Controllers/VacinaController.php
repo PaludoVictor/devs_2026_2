@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Charts\AplicacoesPorVacinaChart;
 use App\Models\Vacina;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -10,7 +11,7 @@ class VacinaController extends Controller
 {
     public function index()
     {
-        $dados = Vacina::orderBy('nome')->get();
+        $dados = Vacina::withCount('historicoVacinas')->orderBy('nome')->get();
 
         return view('vacina.list', compact('dados'));
     }
@@ -24,8 +25,8 @@ class VacinaController extends Controller
     {
         return $request->validate([
             'lote' => ['required', 'string', 'max:50', Rule::unique('vacina', 'lote')->ignore($loteAtual, 'lote'), ...($loteAtual !== null ? [Rule::in([$loteAtual])] : [])],
-            'nome' => 'required|string|max:255',
-            'fabricante' => 'required|string|max:255',
+            'nome' => 'required|string|max:100',
+            'fabricante' => 'required|string|max:100',
         ], [
             'lote.required' => 'O campo Lote é obrigatório.',
             'lote.unique' => 'Este Lote já está cadastrado.',
@@ -74,17 +75,23 @@ class VacinaController extends Controller
 
     public function search(Request $request)
     {
+        $request->validate(['valor' => 'nullable|string|max:255', 'tipo' => 'nullable|in:lote,nome,fabricante']);
         $allowed = ['lote', 'nome', 'fabricante'];
         $campo = in_array($request->tipo, $allowed, true) ? $request->tipo : 'nome';
 
-        if (! empty($request->valor)) {
-            $dados = Vacina::where($campo, 'like', "%{$request->valor}%")
+        if ($request->filled('valor')) {
+            $dados = Vacina::withCount('historicoVacinas')->where($campo, 'like', "%{$request->valor}%")
                 ->orderBy('nome')
                 ->get();
         } else {
-            $dados = Vacina::orderBy('nome')->get();
+            $dados = Vacina::withCount('historicoVacinas')->orderBy('nome')->get();
         }
 
         return view('vacina.list', compact('dados'));
+    }
+
+    public function chart(AplicacoesPorVacinaChart $chart)
+    {
+        return view('vacina.chart', ['chart' => $chart->build()]);
     }
 }

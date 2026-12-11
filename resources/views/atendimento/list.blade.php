@@ -11,6 +11,24 @@
             <form action="{{ route('atendimento.search') }}" method="post">
                 @csrf
                 <div class="row g-2 align-items-end">
+                    <div class="col-md-6">
+                        <label for="pet_id" class="form-label">Filtrar por pet</label>
+                        <select name="pet_id" id="pet_id" class="form-select">
+                            <option value="">Todos os pets</option>
+                            @foreach ($pets as $pet)
+                                <option value="{{ $pet->id }}" @selected(request('pet_id') == $pet->id)>{{ $pet->nome }} — {{ $pet->cliente->name ?? '-' }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="veterinario_id" class="form-label">Filtrar por veterinário</label>
+                        <select name="veterinario_id" id="veterinario_id" class="form-select">
+                            <option value="">Todos os veterinários</option>
+                            @foreach ($veterinarios as $veterinario)
+                                <option value="{{ $veterinario->id }}" @selected(request('veterinario_id') == $veterinario->id)>{{ $veterinario->nome }} ({{ $veterinario->crmv }})</option>
+                            @endforeach
+                        </select>
+                    </div>
                     <div class="col-md-3">
                         <label for="tipo" class="form-label">Buscar por</label>
                         <select name="tipo" id="tipo" class="form-select">
@@ -50,11 +68,16 @@
                     @forelse ($dados as $item)
                         <tr>
                             <th scope="row">{{ $item->id }}</th>
-                            <td>{{ $item->pet->nome ?? '-' }}</td>
+                            <td><a href="{{ route('pet.historico', $item->pet_id) }}">{{ $item->pet->nome ?? '-' }}</a></td>
                             <td>{{ $item->pet->cliente->name ?? '-' }}</td>
                             <td>{{ $item->veterinario->user->name ?? '-' }} ({{ $item->veterinario->crmv ?? '-' }})</td>
                             <td>{{ $item->data_atendimento?->format('d/m/Y H:i') ?? '-' }}</td>
                             <td class="text-end">
+                                @if ($item->prontuario)
+                                    <a class="btn btn-sm btn-outline-primary" href="{{ route('prontuario.edit', $item->prontuario->id) }}">Prontuário</a>
+                                @else
+                                    <a class="btn btn-sm btn-outline-primary" href="{{ route('prontuario.create', ['atendimento_id' => $item->id]) }}">Criar prontuário</a>
+                                @endif
                                 <a class="btn btn-sm btn-warning" href="{{ route('atendimento.edit', $item->id) }}">Editar</a>
                                 <form action="{{ route('atendimento.destroy', $item->id) }}" method="post" class="d-inline">
                                     @csrf

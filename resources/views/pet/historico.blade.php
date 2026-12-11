@@ -1,9 +1,15 @@
 @extends('main')
 @section('titulo', 'Histórico do Pet - ' . $pet->nome)
 @section('conteudo')
-    <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
         <h3 class="mb-0">Histórico do Pet: {{ $pet->nome }}</h3>
+        <div class="d-flex flex-wrap gap-2">
+            @if (in_array(auth()->user()->tipo, ['veterinario', 'funcionario'], true))
+                <a href="{{ route('atendimento.create', ['pet_id' => $pet->id]) }}" class="btn btn-outline-primary">Novo atendimento</a>
+                <a href="{{ route('historico-vacinas.create', ['pet_id' => $pet->id]) }}" class="btn btn-success">Registrar vacina</a>
+            @endif
         <a href="{{ route('pet.index') }}" class="btn btn-secondary">Voltar</a>
+        </div>
     </div>
 
     <div class="card shadow-sm mb-4">
