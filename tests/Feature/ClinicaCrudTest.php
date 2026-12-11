@@ -98,7 +98,7 @@ class ClinicaCrudTest extends TestCase
         $this->post(route('atendimento.store'), $dados)->assertRedirect(route('atendimento.index'));
         $atendimento = Atendimento::sole();
         $this->get(route('atendimento.index'))->assertOk()->assertSee($pet->nome)->assertSee('Criar prontuário');
-        $this->post(route('atendimento.search'), ['pet_id' => $pet->id, 'veterinario_id' => $this->veterinario->id, 'tipo' => 'pet', 'valor' => 'da consulta'])
+        $this->post(route('atendimento.search'), ['tipo' => 'pet', 'valor' => 'da consulta'])
             ->assertOk()->assertViewHas('dados', fn ($dados) => $dados->count() === 1);
         $this->get(route('atendimento.edit', $atendimento))->assertOk();
         $dados['data_atendimento'] = '2026-12-05 10:30:00';
@@ -182,11 +182,11 @@ class ClinicaCrudTest extends TestCase
         $this->assertSame([], Storage::disk('public')->allFiles());
     }
 
-    public function test_prontuario_search_combines_text_and_atendimento_filter(): void
+    public function test_prontuario_search_uses_selected_type_and_text(): void
     {
         $primeiro = Prontuario::factory()->create(['diagnostico' => 'Dermatite']);
-        Prontuario::factory()->create(['diagnostico' => 'Dermatite']);
-        $this->post(route('prontuario.search'), ['tipo' => 'diagnostico', 'valor' => 'Dermatite', 'atendimento_id' => $primeiro->atendimento_id])
+        Prontuario::factory()->create(['sintomas' => 'Dermatite', 'diagnostico' => 'Otite']);
+        $this->post(route('prontuario.search'), ['tipo' => 'diagnostico', 'valor' => 'Dermatite'])
             ->assertOk()->assertViewHas('dados', fn ($dados) => $dados->count() === 1 && $dados->first()->id === $primeiro->id);
         $this->get(route('prontuario.create', ['atendimento_id' => Atendimento::factory()->create()->id]))->assertOk();
     }
@@ -234,16 +234,29 @@ class ClinicaCrudTest extends TestCase
         $this->assertDatabaseCount('historico_vacinas', 0);
     }
 
-    public function test_historico_search_combines_related_filters_with_grouped_text_search(): void
+    public function test_historico_search_uses_only_the_selected_type(): void
     {
-        $pet = Pet::factory()->create();
-        $vacina = Vacina::factory()->create(['nome' => 'Vacina procurada']);
+        $pet = Pet::factory()->create(['nome' => 'Pet procurado']);
+        $vacina = Vacina::factory()->create(['nome' => 'Vacina procurada', 'lote' => 'LOTE-PROCURADO']);
+        $this->veterinario->user->update(['name' => 'Vet procurado']);
         $esperado = HistoricoVacina::create($this->aplicacaoData($pet, $vacina));
-        HistoricoVacina::create($this->aplicacaoData(Pet::factory()->create(), $vacina));
-        HistoricoVacina::create($this->aplicacaoData($pet, Vacina::factory()->create(['nome' => 'Outra vacina'])));
-        $this->post(route('historico-vacinas.search'), [
-            'pet_id' => $pet->id, 'vacina_lote' => $vacina->lote, 'veterinario_id' => $this->veterinario->id, 'valor' => 'procurada',
-        ])->assertOk()->assertViewHas('dados', fn ($dados) => $dados->count() === 1 && $dados->first()->id === $esperado->id);
+        $outroVeterinario = Veterinario::factory()->create([
+            'user_id' => User::factory()->veterinario()->create(['name' => 'LOTE-PROCURADO'])->id,
+        ]);
+        HistoricoVacina::create(array_replace($this->aplicacaoData(
+            Pet::factory()->create(['nome' => 'Vacina procurada']),
+            Vacina::factory()->create(['nome' => 'Vet procurado', 'lote' => 'Pet procurado']),
+        ), ['veterinario_id' => $outroVeterinario->id]));
+
+        foreach (['pet' => 'Pet procurado', 'vacina' => 'Vacina procurada', 'lote' => 'LOTE-PROCURADO', 'veterinario' => 'Vet procurado'] as $tipo => $valor) {
+            $this->post(route('historico-vacinas.search'), compact('tipo', 'valor'))
+                ->assertOk()->assertViewHas('dados', fn ($dados) => $dados->count() === 1 && $dados->first()->id === $esperado->id);
+        }
+
+        $this->post(route('historico-vacinas.search'), ['tipo' => 'pet', 'valor' => 'Inexistente'])
+            ->assertOk()->assertViewHas('dados', fn ($dados) => $dados->isEmpty());
+        $this->post(route('historico-vacinas.search'), ['tipo' => 'pet', 'valor' => ''])
+            ->assertOk()->assertViewHas('dados', fn ($dados) => $dados->count() === 2);
     }
 
     public function test_vacina_with_applications_cannot_be_deleted(): void
@@ -324,7 +337,7 @@ class ClinicaCrudTest extends TestCase
     public function test_prontuario_report_downloads_an_actual_pdf(): void
     {
         $prontuario = Prontuario::factory()->create();
-        $response = $this->get(route('prontuario.report', ['atendimento_id' => $prontuario->atendimento_id]));
+        $response = $this->get(route('prontuario.report', ['tipo' => 'diagnostico', 'valor' => $prontuario->diagnostico]));
         $response->assertOk()->assertDownload('relatorio_prontuarios.pdf')->assertHeader('content-type', 'application/pdf');
         $this->assertStringStartsWith('%PDF-', $response->getContent());
     }

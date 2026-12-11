@@ -11,24 +11,6 @@
             <form action="{{ route('atendimento.search') }}" method="post">
                 @csrf
                 <div class="row g-2 align-items-end">
-                    <div class="col-md-6">
-                        <label for="pet_id" class="form-label">Filtrar por pet</label>
-                        <select name="pet_id" id="pet_id" class="form-select">
-                            <option value="">Todos os pets</option>
-                            @foreach ($pets as $pet)
-                                <option value="{{ $pet->id }}" @selected(request('pet_id') == $pet->id)>{{ $pet->nome }} — {{ $pet->cliente->name ?? '-' }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="col-md-6">
-                        <label for="veterinario_id" class="form-label">Filtrar por veterinário</label>
-                        <select name="veterinario_id" id="veterinario_id" class="form-select">
-                            <option value="">Todos os veterinários</option>
-                            @foreach ($veterinarios as $veterinario)
-                                <option value="{{ $veterinario->id }}" @selected(request('veterinario_id') == $veterinario->id)>{{ $veterinario->nome }} ({{ $veterinario->crmv }})</option>
-                            @endforeach
-                        </select>
-                    </div>
                     <div class="col-md-3">
                         <label for="tipo" class="form-label">Buscar por</label>
                         <select name="tipo" id="tipo" class="form-select">

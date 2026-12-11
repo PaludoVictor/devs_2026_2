@@ -14,9 +14,8 @@ class ProntuarioController extends Controller
     public function index()
     {
         $dados = Prontuario::with(['atendimento.pet.cliente', 'atendimento.veterinario.user'])->orderByDesc('id')->get();
-        $atendimentos = Atendimento::with('pet')->has('prontuario')->orderByDesc('data_atendimento')->get();
 
-        return view('prontuario.list', compact('dados', 'atendimentos'));
+        return view('prontuario.list', compact('dados'));
     }
 
     public function create(Request $request)
@@ -115,16 +114,11 @@ class ProntuarioController extends Controller
     public function search(Request $request)
     {
         $request->validate([
-            'atendimento_id' => 'nullable|integer|exists:atendimento,id',
             'tipo' => 'nullable|in:pet,sintomas,diagnostico,prescricao',
             'valor' => 'nullable|string|max:255',
         ]);
 
         $query = Prontuario::with(['atendimento.pet.cliente', 'atendimento.veterinario.user'])->orderByDesc('id');
-
-        if ($request->filled('atendimento_id')) {
-            $query->where('atendimento_id', $request->atendimento_id);
-        }
 
         if ($request->filled('valor')) {
             $valor = $request->valor;
@@ -138,24 +132,18 @@ class ProntuarioController extends Controller
         }
 
         $dados = $query->get();
-        $atendimentos = Atendimento::with('pet')->has('prontuario')->orderByDesc('data_atendimento')->get();
 
-        return view('prontuario.list', compact('dados', 'atendimentos'));
+        return view('prontuario.list', compact('dados'));
     }
 
     public function report(Request $request)
     {
         $request->validate([
-            'atendimento_id' => 'nullable|integer|exists:atendimento,id',
             'tipo' => 'nullable|in:pet,sintomas,diagnostico,prescricao',
             'valor' => 'nullable|string|max:255',
         ]);
 
         $query = Prontuario::with(['atendimento.pet.cliente', 'atendimento.veterinario.user'])->orderByDesc('id');
-
-        if ($request->filled('atendimento_id')) {
-            $query->where('atendimento_id', $request->atendimento_id);
-        }
 
         if ($request->filled('valor')) {
             $valor = $request->valor;

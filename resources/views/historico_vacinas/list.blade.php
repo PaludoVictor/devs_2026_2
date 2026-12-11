@@ -13,40 +13,23 @@
         <div class="card-body">
             <form action="{{ route('historico-vacinas.search') }}" method="post">
                 @csrf
-                <div class="row g-3 align-items-end">
-                    <div class="col-md-4">
-                        <label for="pet_id" class="form-label">Pet</label>
-                        <select name="pet_id" id="pet_id" class="form-select">
-                            <option value="">Todos os pets</option>
-                            @foreach ($pets as $pet)
-                                <option value="{{ $pet->id }}" @selected(request('pet_id') == $pet->id)>{{ $pet->nome }} — {{ $pet->cliente->name ?? '-' }}</option>
-                            @endforeach
+                <div class="row g-2 align-items-end">
+                    <div class="col-md-3">
+                        <label for="tipo" class="form-label">Buscar por</label>
+                        <select name="tipo" id="tipo" class="form-select">
+                            <option value="pet" {{ request('tipo') === 'pet' ? 'selected' : '' }}>Pet</option>
+                            <option value="vacina" {{ request('tipo') === 'vacina' ? 'selected' : '' }}>Vacina</option>
+                            <option value="lote" {{ request('tipo') === 'lote' ? 'selected' : '' }}>Lote</option>
+                            <option value="veterinario" {{ request('tipo') === 'veterinario' ? 'selected' : '' }}>Veterinário</option>
                         </select>
                     </div>
-                    <div class="col-md-4">
-                        <label for="vacina_lote" class="form-label">Vacina e lote</label>
-                        <select name="vacina_lote" id="vacina_lote" class="form-select">
-                            <option value="">Todas as vacinas</option>
-                            @foreach ($vacinas as $vacina)
-                                <option value="{{ $vacina->lote }}" @selected((string) request('vacina_lote') === (string) $vacina->lote)>{{ $vacina->nome }} — {{ $vacina->lote }}</option>
-                            @endforeach
-                        </select>
+                    <div class="col-md-6">
+                        <label for="valor" class="form-label">Valor</label>
+                        <input type="text" name="valor" id="valor" value="{{ request('valor') }}"
+                            placeholder="Pesquisar..." class="form-control" maxlength="255">
                     </div>
-                    <div class="col-md-4">
-                        <label for="veterinario_id" class="form-label">Veterinário</label>
-                        <select name="veterinario_id" id="veterinario_id" class="form-select">
-                            <option value="">Todos os veterinários</option>
-                            @foreach ($veterinarios as $veterinario)
-                                <option value="{{ $veterinario->id }}" @selected(request('veterinario_id') == $veterinario->id)>{{ $veterinario->nome }} ({{ $veterinario->crmv }})</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="col-md-8">
-                        <label for="valor" class="form-label">Buscar por pet, vacina, lote ou veterinário</label>
-                        <input type="search" name="valor" id="valor" class="form-control" value="{{ request('valor') }}" maxlength="255" placeholder="Digite para pesquisar...">
-                    </div>
-                    <div class="col-md-4 d-flex gap-2">
-                        <button type="submit" class="btn btn-primary">Buscar</button>
+                    <div class="col-md-3 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary w-100">Buscar</button>
                         <a href="{{ route('historico-vacinas.index') }}" class="btn btn-outline-secondary">Limpar</a>
                     </div>
                 </div>

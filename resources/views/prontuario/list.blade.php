@@ -4,7 +4,7 @@
     <div class="crud-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
         <h3 class="mb-0">Prontuários</h3>
         <div class="d-flex flex-wrap gap-2">
-            <a href="{{ route('prontuario.report', request()->only(['tipo', 'valor', 'atendimento_id'])) }}" class="btn btn-outline-primary">Relatório PDF</a>
+            <a href="{{ route('prontuario.report', request()->only(['tipo', 'valor'])) }}" class="btn btn-outline-primary">Relatório PDF</a>
             <a href="{{ route('prontuario.create') }}" class="btn btn-success">Novo Prontuário</a>
         </div>
     </div>
@@ -31,17 +31,6 @@
                     <div class="col-md-3 d-flex gap-2">
                         <button type="submit" class="btn btn-primary w-100">Buscar</button>
                         <a href="{{ route('prontuario.index') }}" class="btn btn-outline-secondary">Limpar</a>
-                    </div>
-                    <div class="col-md-6">
-                        <label for="atendimento_id" class="form-label">Filtrar por atendimento</label>
-                        <select name="atendimento_id" id="atendimento_id" class="form-select">
-                            <option value="">Todos os atendimentos</option>
-                            @foreach ($atendimentos as $atendimento)
-                                <option value="{{ $atendimento->id }}" {{ request('atendimento_id') == $atendimento->id ? 'selected' : '' }}>
-                                    {{ $atendimento->pet->nome ?? '-' }} — {{ $atendimento->data_atendimento->format('d/m/Y H:i') }}
-                                </option>
-                            @endforeach
-                        </select>
                     </div>
                 </div>
             </form>

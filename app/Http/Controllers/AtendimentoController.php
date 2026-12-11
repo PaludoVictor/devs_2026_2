@@ -12,10 +12,8 @@ class AtendimentoController extends Controller
     public function index()
     {
         $dados = Atendimento::with(['pet.cliente', 'veterinario.user', 'prontuario'])->orderByDesc('data_atendimento')->get();
-        $pets = Pet::with('cliente')->orderBy('nome')->get();
-        $veterinarios = Veterinario::with('user')->get()->sortBy('nome');
 
-        return view('atendimento.list', compact('dados', 'pets', 'veterinarios'));
+        return view('atendimento.list', compact('dados'));
     }
 
     public function create(Request $request)
@@ -85,18 +83,10 @@ class AtendimentoController extends Controller
     public function search(Request $request)
     {
         $request->validate([
-            'pet_id' => 'nullable|integer|exists:pet,id',
-            'veterinario_id' => 'nullable|integer|exists:veterinario,id',
             'tipo' => 'nullable|in:pet,veterinario,data',
             'valor' => 'nullable|string|max:255',
         ]);
         $query = Atendimento::with(['pet.cliente', 'veterinario.user', 'prontuario']);
-
-        foreach (['pet_id', 'veterinario_id'] as $campo) {
-            if ($request->filled($campo)) {
-                $query->where($campo, $request->input($campo));
-            }
-        }
 
         if ($request->filled('valor')) {
             $valor = $request->valor;
@@ -111,9 +101,7 @@ class AtendimentoController extends Controller
         }
 
         $dados = $query->orderByDesc('data_atendimento')->get();
-        $pets = Pet::with('cliente')->orderBy('nome')->get();
-        $veterinarios = Veterinario::with('user')->get()->sortBy('nome');
 
-        return view('atendimento.list', compact('dados', 'pets', 'veterinarios'));
+        return view('atendimento.list', compact('dados'));
     }
 }
