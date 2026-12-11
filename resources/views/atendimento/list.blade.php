@@ -68,7 +68,7 @@
                     @forelse ($dados as $item)
                         <tr>
                             <th scope="row">{{ $item->id }}</th>
-                            <td><a href="{{ route('pet.historico', $item->pet_id) }}">{{ $item->pet->nome ?? '-' }}</a></td>
+                            <td>{{ $item->pet->nome ?? '-' }}</td>
                             <td>{{ $item->pet->cliente->name ?? '-' }}</td>
                             <td>{{ $item->veterinario->user->name ?? '-' }} ({{ $item->veterinario->crmv ?? '-' }})</td>
                             <td>{{ $item->data_atendimento?->format('d/m/Y H:i') ?? '-' }}</td>

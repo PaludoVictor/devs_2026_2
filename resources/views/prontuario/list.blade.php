@@ -56,6 +56,7 @@
                         <th scope="col">#</th>
                         <th scope="col">Imagem</th>
                         <th scope="col">Pet</th>
+                        <th scope="col">Tutor</th>
                         <th scope="col">Atendimento</th>
                         <th scope="col">Veterinário</th>
                         <th scope="col">Sintomas</th>
@@ -75,7 +76,8 @@
                                     <span class="text-muted">Sem imagem</span>
                                 @endif
                             </td>
-                            <td><a href="{{ route('pet.historico', $item->atendimento->pet_id) }}">{{ $item->atendimento->pet->nome ?? '-' }}</a></td>
+                            <td>{{ $item->atendimento->pet->nome ?? '-' }}</td>
+                            <td>{{ $item->atendimento->pet->cliente->name ?? '-' }}</td>
                             <td>#{{ $item->atendimento_id }} — {{ $item->atendimento->data_atendimento->format('d/m/Y H:i') }}</td>
                             <td>{{ $item->atendimento->veterinario->user->name ?? '-' }}</td>
                             <td>{{ $item->sintomas }}</td>
@@ -93,7 +95,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="9" class="text-center py-4 text-muted">Nenhum prontuário encontrado.</td>
+                            <td colspan="10" class="text-center py-4 text-muted">Nenhum prontuário encontrado.</td>
                         </tr>
                     @endforelse
                 </tbody>

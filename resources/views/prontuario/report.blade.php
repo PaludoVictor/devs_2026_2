@@ -20,7 +20,8 @@
         <thead>
             <tr>
                 <th>Atendimento</th>
-                <th>Pet / Tutor</th>
+                <th>Pet</th>
+                <th>Tutor</th>
                 <th>Veterinário</th>
                 <th>Sintomas</th>
                 <th>Diagnóstico</th>
@@ -31,14 +32,15 @@
             @forelse ($dados as $item)
                 <tr>
                     <td>#{{ $item->atendimento_id }}<br>{{ $item->atendimento->data_atendimento->format('d/m/Y H:i') }}</td>
-                    <td>{{ $item->atendimento->pet->nome }}<br>{{ $item->atendimento->pet->cliente->name ?? '-' }}</td>
+                    <td>{{ $item->atendimento->pet->nome }}</td>
+                    <td>{{ $item->atendimento->pet->cliente->name ?? '-' }}</td>
                     <td>{{ $item->atendimento->veterinario->nome }}<br>{{ $item->atendimento->veterinario->crmv }}</td>
                     <td class="texto">{{ $item->sintomas }}</td>
                     <td class="texto">{{ $item->diagnostico }}</td>
                     <td class="texto">{{ $item->prescricao }}</td>
                 </tr>
             @empty
-                <tr><td colspan="6">Nenhum prontuário encontrado para os filtros informados.</td></tr>
+                <tr><td colspan="7">Nenhum prontuário encontrado para os filtros informados.</td></tr>
             @endforelse
         </tbody>
     </table>

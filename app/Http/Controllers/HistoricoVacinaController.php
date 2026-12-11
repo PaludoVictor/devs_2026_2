@@ -10,45 +10,17 @@ use Illuminate\Http\Request;
 
 class HistoricoVacinaController extends Controller
 {
-    public function index(Request $request)
+    public function index()
     {
-        $filtros = $request->validate([
-            'pet_id' => 'nullable|integer|exists:pet,id',
-            'vacina_lote' => 'nullable|string|exists:vacina,lote',
-            'veterinario_id' => 'nullable|integer|exists:veterinario,id',
-            'valor' => 'nullable|string|max:255',
-        ]);
+        $dados = HistoricoVacina::with(['pet.cliente', 'vacina', 'veterinario.user'])
+            ->orderByDesc('data_aplicacao')
+            ->orderByDesc('id')
+            ->get();
+        $pets = Pet::with('cliente')->orderBy('nome')->get();
+        $vacinas = Vacina::orderBy('nome')->orderBy('lote')->get();
+        $veterinarios = Veterinario::with('user')->get()->sortBy('nome');
 
-        $query = HistoricoVacina::with(['pet.cliente', 'vacina', 'veterinario.user']);
-
-        foreach (['pet_id', 'vacina_lote', 'veterinario_id'] as $campo) {
-            if ($request->filled($campo)) {
-                $query->where($campo, $filtros[$campo]);
-            }
-        }
-
-        if ($request->filled('valor')) {
-            $valor = $filtros['valor'];
-            $query->where(function ($q) use ($valor) {
-                $q->whereHas('pet', fn ($pet) => $pet->where('nome', 'like', "%{$valor}%"))
-                    ->orWhereHas('vacina', fn ($vacina) => $vacina->where('nome', 'like', "%{$valor}%"))
-                    ->orWhere('vacina_lote', 'like', "%{$valor}%")
-                    ->orWhereHas('veterinario.user', fn ($user) => $user->where('name', 'like', "%{$valor}%"));
-            });
-        }
-
-        $dados = $query->orderByDesc('data_aplicacao')->orderByDesc('id')->get();
-
-        return view('historico_vacinas.list', array_merge($this->formOptions(), compact('dados')));
-    }
-
-    private function formOptions(): array
-    {
-        return [
-            'pets' => Pet::with('cliente')->orderBy('nome')->get(),
-            'vacinas' => Vacina::orderBy('nome')->orderBy('lote')->get(),
-            'veterinarios' => Veterinario::with('user')->get()->sortBy('nome'),
-        ];
+        return view('historico_vacinas.list', compact('dados', 'pets', 'vacinas', 'veterinarios'));
     }
 
     public function create(Request $request)
@@ -58,7 +30,11 @@ class HistoricoVacinaController extends Controller
             'vacina_lote' => 'nullable|string|exists:vacina,lote',
         ]);
 
-        return view('historico_vacinas.form', $this->formOptions());
+        $pets = Pet::with('cliente')->orderBy('nome')->get();
+        $vacinas = Vacina::orderBy('nome')->orderBy('lote')->get();
+        $veterinarios = Veterinario::with('user')->get()->sortBy('nome');
+
+        return view('historico_vacinas.form', compact('pets', 'vacinas', 'veterinarios'));
     }
 
     private function validateForm(Request $request): array
@@ -86,7 +62,9 @@ class HistoricoVacinaController extends Controller
 
     public function store(Request $request)
     {
-        HistoricoVacina::create($this->validateForm($request));
+        $data = $this->validateForm($request);
+
+        HistoricoVacina::create($data);
 
         return redirect()->route('historico-vacinas.index')->with('success', 'Aplicação de vacina registrada com sucesso!');
     }
@@ -94,22 +72,63 @@ class HistoricoVacinaController extends Controller
     public function edit(string $id)
     {
         $data = HistoricoVacina::findOrFail($id);
+        $pets = Pet::with('cliente')->orderBy('nome')->get();
+        $vacinas = Vacina::orderBy('nome')->orderBy('lote')->get();
+        $veterinarios = Veterinario::with('user')->get()->sortBy('nome');
 
-        return view('historico_vacinas.form', array_merge($this->formOptions(), compact('data')));
+        return view('historico_vacinas.form', compact('data', 'pets', 'vacinas', 'veterinarios'));
     }
 
     public function update(Request $request, string $id)
     {
         $historico = HistoricoVacina::findOrFail($id);
-        $historico->update($this->validateForm($request));
+        $data = $this->validateForm($request);
+
+        $historico->update($data);
 
         return redirect()->route('historico-vacinas.index')->with('success', 'Aplicação de vacina atualizada com sucesso!');
     }
 
     public function destroy(string $id)
     {
-        HistoricoVacina::findOrFail($id)->delete();
+        $historico = HistoricoVacina::findOrFail($id);
+        $historico->delete();
 
         return redirect()->route('historico-vacinas.index')->with('success', 'Aplicação de vacina removida com sucesso!');
+    }
+
+    public function search(Request $request)
+    {
+        $request->validate([
+            'pet_id' => 'nullable|integer|exists:pet,id',
+            'vacina_lote' => 'nullable|string|exists:vacina,lote',
+            'veterinario_id' => 'nullable|integer|exists:veterinario,id',
+            'valor' => 'nullable|string|max:255',
+        ]);
+
+        $query = HistoricoVacina::with(['pet.cliente', 'vacina', 'veterinario.user']);
+
+        foreach (['pet_id', 'vacina_lote', 'veterinario_id'] as $campo) {
+            if ($request->filled($campo)) {
+                $query->where($campo, $request->input($campo));
+            }
+        }
+
+        if ($request->filled('valor')) {
+            $valor = $request->valor;
+            $query->where(function ($q) use ($valor) {
+                $q->whereHas('pet', fn ($pet) => $pet->where('nome', 'like', "%{$valor}%"))
+                    ->orWhereHas('vacina', fn ($vacina) => $vacina->where('nome', 'like', "%{$valor}%"))
+                    ->orWhere('vacina_lote', 'like', "%{$valor}%")
+                    ->orWhereHas('veterinario.user', fn ($user) => $user->where('name', 'like', "%{$valor}%"));
+            });
+        }
+
+        $dados = $query->orderByDesc('data_aplicacao')->orderByDesc('id')->get();
+        $pets = Pet::with('cliente')->orderBy('nome')->get();
+        $vacinas = Vacina::orderBy('nome')->orderBy('lote')->get();
+        $veterinarios = Veterinario::with('user')->get()->sortBy('nome');
+
+        return view('historico_vacinas.list', compact('dados', 'pets', 'vacinas', 'veterinarios'));
     }
 }

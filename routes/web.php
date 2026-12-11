@@ -57,6 +57,7 @@ Route::middleware('auth')->group(function () {
         Route::resource('historico-vacinas', HistoricoVacinaController::class)
             ->parameters(['historico-vacinas' => 'historico'])
             ->except('show');
+        Route::post('/historico-vacinas/search', [HistoricoVacinaController::class, 'search'])->name('historico-vacinas.search');
     });
 
     // Pets e Histórico (Cliente vê apenas os seus; Funcionário/Veterinário veem todos)

@@ -54,7 +54,7 @@
                             <th scope="row">{{ $item->lote }}</th>
                             <td>{{ $item->nome }}</td>
                             <td>{{ $item->fabricante }}</td>
-                            <td><a href="{{ route('historico-vacinas.index', ['vacina_lote' => $item->lote]) }}">{{ $item->historico_vacinas_count }}</a></td>
+                            <td>{{ $item->historico_vacinas_count }}</td>
                             <td class="text-end">
                                 <a class="btn btn-sm btn-warning" href="{{ route('vacina.edit', $item->lote) }}">Editar</a>
                                 <form action="{{ route('vacina.destroy', $item->lote) }}" method="post" class="d-inline">

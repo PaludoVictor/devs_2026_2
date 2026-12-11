@@ -11,7 +11,8 @@
 
     <div class="card shadow-sm mb-4">
         <div class="card-body">
-            <form action="{{ route('historico-vacinas.index') }}" method="get">
+            <form action="{{ route('historico-vacinas.search') }}" method="post">
+                @csrf
                 <div class="row g-3 align-items-end">
                     <div class="col-md-4">
                         <label for="pet_id" class="form-label">Pet</label>
@@ -58,7 +59,8 @@
             <table class="table table-striped table-hover align-middle mb-0">
                 <thead class="table-light">
                     <tr>
-                        <th scope="col">Pet / Tutor</th>
+                        <th scope="col">Pet</th>
+                        <th scope="col">Tutor</th>
                         <th scope="col">Vacina</th>
                         <th scope="col">Lote</th>
                         <th scope="col">Aplicação</th>
@@ -70,10 +72,8 @@
                 <tbody>
                     @forelse ($dados as $item)
                         <tr>
-                            <td>
-                                <a href="{{ route('pet.historico', $item->pet_id) }}">{{ $item->pet->nome }}</a>
-                                <span class="d-block small text-muted">{{ $item->pet->cliente->name ?? '-' }}</span>
-                            </td>
+                            <td>{{ $item->pet->nome }}</td>
+                            <td>{{ $item->pet->cliente->name ?? '-' }}</td>
                             <td>{{ $item->vacina->nome }}</td>
                             <td>{{ $item->vacina_lote }}</td>
                             <td>{{ $item->data_aplicacao->format('d/m/Y') }}</td>
@@ -89,7 +89,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="7" class="text-center py-4 text-muted">Nenhuma aplicação de vacina encontrada.</td></tr>
+                        <tr><td colspan="8" class="text-center py-4 text-muted">Nenhuma aplicação de vacina encontrada.</td></tr>
                     @endforelse
                 </tbody>
             </table>

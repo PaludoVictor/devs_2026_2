@@ -9,35 +9,9 @@ use Illuminate\Http\Request;
 
 class AtendimentoController extends Controller
 {
-    public function index(Request $request)
+    public function index()
     {
-        $request->validate([
-            'pet_id' => 'nullable|integer|exists:pet,id',
-            'veterinario_id' => 'nullable|integer|exists:veterinario,id',
-            'tipo' => 'nullable|in:pet,veterinario,data',
-            'valor' => 'nullable|string|max:255',
-        ]);
-        $query = Atendimento::with(['pet.cliente', 'veterinario.user', 'prontuario']);
-
-        foreach (['pet_id', 'veterinario_id'] as $campo) {
-            if ($request->filled($campo)) {
-                $query->where($campo, $request->input($campo));
-            }
-        }
-
-        if ($request->filled('valor')) {
-            $valor = $request->valor;
-
-            if ($request->tipo === 'veterinario') {
-                $query->whereHas('veterinario.user', fn ($q) => $q->where('name', 'like', "%{$valor}%"));
-            } elseif ($request->tipo === 'data') {
-                $query->where('data_atendimento', 'like', "%{$valor}%");
-            } else {
-                $query->whereHas('pet', fn ($q) => $q->where('nome', 'like', "%{$valor}%"));
-            }
-        }
-
-        $dados = $query->orderByDesc('data_atendimento')->get();
+        $dados = Atendimento::with(['pet.cliente', 'veterinario.user', 'prontuario'])->orderByDesc('data_atendimento')->get();
         $pets = Pet::with('cliente')->orderBy('nome')->get();
         $veterinarios = Veterinario::with('user')->get()->sortBy('nome');
 
@@ -110,6 +84,36 @@ class AtendimentoController extends Controller
 
     public function search(Request $request)
     {
-        return $this->index($request);
+        $request->validate([
+            'pet_id' => 'nullable|integer|exists:pet,id',
+            'veterinario_id' => 'nullable|integer|exists:veterinario,id',
+            'tipo' => 'nullable|in:pet,veterinario,data',
+            'valor' => 'nullable|string|max:255',
+        ]);
+        $query = Atendimento::with(['pet.cliente', 'veterinario.user', 'prontuario']);
+
+        foreach (['pet_id', 'veterinario_id'] as $campo) {
+            if ($request->filled($campo)) {
+                $query->where($campo, $request->input($campo));
+            }
+        }
+
+        if ($request->filled('valor')) {
+            $valor = $request->valor;
+
+            if ($request->tipo === 'veterinario') {
+                $query->whereHas('veterinario.user', fn ($q) => $q->where('name', 'like', "%{$valor}%"));
+            } elseif ($request->tipo === 'data') {
+                $query->where('data_atendimento', 'like', "%{$valor}%");
+            } else {
+                $query->whereHas('pet', fn ($q) => $q->where('nome', 'like', "%{$valor}%"));
+            }
+        }
+
+        $dados = $query->orderByDesc('data_atendimento')->get();
+        $pets = Pet::with('cliente')->orderBy('nome')->get();
+        $veterinarios = Veterinario::with('user')->get()->sortBy('nome');
+
+        return view('atendimento.list', compact('dados', 'pets', 'veterinarios'));
     }
 }

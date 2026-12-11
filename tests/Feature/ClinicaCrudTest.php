@@ -241,9 +241,9 @@ class ClinicaCrudTest extends TestCase
         $esperado = HistoricoVacina::create($this->aplicacaoData($pet, $vacina));
         HistoricoVacina::create($this->aplicacaoData(Pet::factory()->create(), $vacina));
         HistoricoVacina::create($this->aplicacaoData($pet, Vacina::factory()->create(['nome' => 'Outra vacina'])));
-        $this->get(route('historico-vacinas.index', [
+        $this->post(route('historico-vacinas.search'), [
             'pet_id' => $pet->id, 'vacina_lote' => $vacina->lote, 'veterinario_id' => $this->veterinario->id, 'valor' => 'procurada',
-        ]))->assertOk()->assertViewHas('dados', fn ($dados) => $dados->count() === 1 && $dados->first()->id === $esperado->id);
+        ])->assertOk()->assertViewHas('dados', fn ($dados) => $dados->count() === 1 && $dados->first()->id === $esperado->id);
     }
 
     public function test_vacina_with_applications_cannot_be_deleted(): void
@@ -270,7 +270,7 @@ class ClinicaCrudTest extends TestCase
         foreach (['atendimento.index', 'prontuario.index', 'vacina.index', 'historico-vacinas.index', 'prontuario.report', 'vacina.chart'] as $route) {
             $this->get(route($route))->assertRedirect('/')->assertSessionHas('error');
         }
-        foreach (['atendimento.store', 'prontuario.store', 'vacina.store', 'historico-vacinas.store'] as $route) {
+        foreach (['atendimento.store', 'prontuario.store', 'vacina.store', 'historico-vacinas.store', 'atendimento.search', 'prontuario.search', 'vacina.search', 'historico-vacinas.search'] as $route) {
             $this->post(route($route), [])->assertRedirect('/');
         }
         $this->assertDatabaseCount('historico_vacinas', 0);
